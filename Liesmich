@@ -1,0 +1,50 @@
+AkaiPlay 0.26 - MOD-Player fuer Amiga ab Kickstart 1.3 und 68000
+Marcel Jaehne, 2026
+
+Installation
+Die ADF ist eine Datendiskette. Zuerst Workbench starten und dann die
+Diskette einlegen. Alternativ das LHA-Archiv komplett entpacken.
+AkaiPlay, AkaiPlay.info und den Ordner mods zusammen in ein
+beschreibbares Verzeichnis kopieren. Zum Start das Symbol doppelt
+anklicken oder in der Shell in dieses Verzeichnis wechseln und
+AkaiPlay eingeben.
+
+Wiedergabe
+Eigene vierkanalige ProTracker-Dateien als Titel.mod oder MOD.Titel
+nach mods kopieren. Es wird keine Musik mitgeliefert.
+Local und Play starten die lokale Wiedergabe ohne TCP/IP.
+Archive erlaubt Einzelauswahl, All, Random und Loeschen mit Rueckfrage.
+Links und rechts vom Laufwerk sind die Tasten fuer vorigen und
+naechsten Titel. Pause haelt die Position, Stop beendet die Liste.
+Die Lautstaerke per Klick am Rand des Drehknopfs einstellen.
+ModInfo zeigt die Sample-Namen. Autoplay und Loop schliessen sich aus.
+
+Radio und Play starten den Online-Betrieb. Dazu vorab TCP/IP starten.
+Download speichert den aktuellen Radio-Titel unter mods.
+Bei Netzwerkzugriffen kann die Bedienung kurz warten.
+Fehlt AkaiPlay.conf, liest AkaiPlay die bisherige MajaPlayer.conf
+im selben Verzeichnis. Beim Beenden speichert der Player die
+Einstellungen in AkaiPlay.conf. Die alte Datei bleibt unveraendert.
+
+Die Zeiger folgen einer Schaetzung des Stereosignals aus den laufenden
+Sampledaten. Die analoge Filterung des Amiga wird nicht beruecksichtigt.
+
+Anzeige
+Kickstart 1.3 verwendet den eigenen PAL-Bildschirm.
+Ab AmigaOS 2.0 startet AkaiPlay im verschiebbaren Workbench-Fenster.
+Im Menue Project mit Own screen zum PAL-Bildschirm wechseln und mit
+Workbench wieder zum Fenster zurueckkehren. Die Wiedergabe bleibt aktiv.
+Der naechste Programmstart beginnt wieder im Workbench-Fenster.
+Bei fehlenden Ressourcen bleibt beim Umschalten die bisherige Ansicht
+offen. Beim Start ohne verfuegbare Workbench wird PAL versucht.
+
+Das Workbench-Fenster laesst sich rechts unten
+groesser oder kleiner ziehen. Nach dem Loslassen passt der Player die
+zweite Abmessung an. Die Spulen behalten ihre runde Form. AkaiPlay
+speichert die Breite beim Beenden und berechnet die passende Hoehe auf
+der jeweiligen Workbench neu. Unter 1.3 bleibt der PAL-Modus unveraendert.
+
+System
+Local und Radio verwenden die eingebaute PaulaFrame-Routine (PFPlayer).
+Sie braucht vier freie Audiokanaele und beide Timer von CIA-B.
+Lizenz siehe PFPlayer-Lizenz.

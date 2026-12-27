@@ -1,0 +1,26 @@
+name: Publish AkaiPlay 0.26
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'amiga-stumpi/AKAIPlay' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          gzip -dk AkaiPlay_0.26.adf.gz
+          sha256sum -c SHA256SUMS
+        working-directory: dist
+      - name: Publish verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.26 --target "$GITHUB_SHA" --title "AkaiPlay 0.26" \
+            --notes-file dist/Release.md dist/AkaiPlay_0.26.adf dist/AkaiPlay_0.26.lha dist/SHA256SUMS
