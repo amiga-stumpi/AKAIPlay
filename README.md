@@ -1,4 +1,4 @@
-# AkaiPlay 0.28-dev2
+# AkaiPlay 0.28-dev3
 
 AkaiPlay is a four-channel ProTracker MOD player for classic Amigas with a
 68000 and Kickstart 1.3 or later. Play local files offline or switch to MOD
@@ -43,7 +43,7 @@ attack and half-distance decay. The reels now use the same 40 ms tick, targeting
 the empty reel two. Dialogs and timer fallback use Intuition ticks.
 Actual throughput depends on CPU speed and Workbench scaling.
 Both turn clockwise. Tape descends on the outside of the right supply reel
-and rises on the left take-up reel. The fuller reel turns more slowly. Both tape paths follow the outer tangent between the current pack and the first guide roller, including inside the reel cutouts. The tape passes under the first roller, over a small pivoting tension roller and under the last roller on each side. Each arm follows its reel through five positions, holds on pause and returns to center on stop.
+and rises on the left take-up reel. The fuller reel turns more slowly. Both tape paths follow the outer tangent between the current pack and the first guide roller, including inside the reel cutouts. The tape passes under the first roller, over a small pivoting tension roller and under the last roller on each side. Each arm follows its reel with a single step from rest and back, holds on pause and returns to center on stop.
 
 ## Starting locally
 
@@ -127,7 +127,7 @@ Output is build/AkaiPlay and build/AkaiPlay.info. For fetch diagnostics
 use make clean followed by make debug and inspect RAM:AkaiPlay_debug.log.
 The compile step uses nix20 declarations for runtime-gated library routines.
 The final link uses the nix13 startup and runtime.
-The build verifies the CHIP allocation of the 94880-byte graphics hunk.
+The build verifies the CHIP allocation of the 90512-byte graphics hunk.
 The 125440-byte reel array uses ordinary memory and can reside in Fast RAM.
 Compared with 0.22, allow 109480 extra bytes of total artwork memory.
 The two screen planes need another 40960 bytes plus OS overhead.

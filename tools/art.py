@@ -77,11 +77,11 @@ def span(a,b,under):
 
 back=im.copy()
 tiles=[]
-for shift in (-2,-1,0,1,2):
+for shift in (0,1):
     im=back.copy()
     d=ImageDraw.Draw(im)
     # Fixed-length tension arm about (119,165).
-    # Limit travel to +/-7 degrees and round only after PAL projection.
+    # Use just the first 3.5 degree step and round only after PAL projection.
     angle=atan2(20,25)-radians(3.5*shift)
     x=119+round(32*cos(angle))
     y=165-round(16*sin(angle))

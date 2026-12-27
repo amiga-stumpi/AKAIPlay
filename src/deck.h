@@ -187,10 +187,8 @@ static void spin(struct RastPort *rp, int side, int fill, int elapsed_ms) {
    roller, pivot arm and both tangents are one two-plane blit. */
 static void tension_arm(struct RastPort *rp, int side, int moving) {
     static int previous[2] = {-1,-1};
-    static const UBYTE poses[24] = {
-        2,3,3,3,4,4,4,4,4,3,3,3,2,1,1,1,0,0,0,0,0,1,1,1
-    };
-    int pose = g_player_active ? poses[phase[side] / 150] : 2;
+    /* Only the first step from rest, then back. */
+    int pose = g_player_active && phase[side] >= 150 && phase[side] < 1800;
     int x = side ? 441 : 88;
     if (moving && previous[side] == pose)
         return;

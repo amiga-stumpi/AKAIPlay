@@ -27,7 +27,7 @@ struct AppState {
     char title[96], status[96];
     int have_mod;
 };
-UBYTE tension[7280], panel[40960], details[34096], reels[125440], tape_masks[6272], composite[6272],
+UBYTE tension[2912], panel[40960], details[34096], reels[125440], tape_masks[6272], composite[6272],
     g_mod_header[1084];
 volatile UBYTE mt_Enable;
 static int g_player_active = 1, now = 84, order = 11, gain;
@@ -159,17 +159,15 @@ int main(void) {
         for (int i = 0; i < 640; i++)
             fwrite(rgb[screen[j][i]], 1, 3, out);
     fclose(out);
-    /* All five positions on both sides. Check fixed contacts, pivot,
+    /* Only rest and the first step on both sides. Check fixed contacts, pivot,
        top wrap, exposed roller face, and both moving tape segments. */
-    const int angles[5]={2700,2250,0,450,900};
-    const int centers[5]={141,143,144,145,146};
-    const int rows[5]={154,154,155,156,157};
-    for (int i=0;i<5;i++) {
-        int y=rows[i];
+    for (int angle=0;angle<3600;angle+=30) {
+        int step = angle >= 150 && angle < 1800;
+        int y = 155 + step;
         for (int side=0;side<2;side++) {
-            phase[side]=angles[i];
+            phase[side]=angle;
             tension_arm(&rp,side,1);
-            int x=side ? 640-centers[i] : centers[i];
+            int x=side ? 496-step : 144+step;
             assert(screen[147][side?548:92]==1 && screen[163][side?450:190]==1);
             assert(screen[165][side?521:119]==2);
             assert(screen[y-5][x]==1 && screen[y-3][x]==0 && screen[y][x]==2);
