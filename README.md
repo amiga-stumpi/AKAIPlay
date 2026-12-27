@@ -1,11 +1,11 @@
-# AkaiPlay 0.28-dev3
+# AkaiPlay 0.28
 
 AkaiPlay is a four-channel ProTracker MOD player for classic Amigas with a
 68000 and Kickstart 1.3 or later. Play local files offline or switch to MOD
 radio. The animated tape deck shows the song position and stereo levels.
 
-[Download the stable 0.27 LHA archive](https://github.com/amiga-stumpi/AKAIPlay/releases/download/v0.27/AkaiPlay_0.27.lha)
-or [get the ADF data disk](https://github.com/amiga-stumpi/AKAIPlay/releases/download/v0.27/AkaiPlay_0.27.adf).
+[Download the stable 0.28 LHA archive](https://github.com/amiga-stumpi/AKAIPlay/releases/download/v0.28/AkaiPlay_0.28.lha)
+or [get the ADF data disk](https://github.com/amiga-stumpi/AKAIPlay/releases/download/v0.28/AkaiPlay_0.28.adf).
 The disk opens in Workbench. Supply your own MOD files in the mods directory.
 See [Liesmich](Liesmich) for German installation and playback instructions.
 

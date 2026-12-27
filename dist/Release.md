@@ -1,6 +1,8 @@
-AkaiPlay 0.27 corrects the tape path on both reels. As the tape travels from right to left, each strip now follows the changing pack radius and meets its guide roller tangentially. The same geometry is visible through the rotating reel openings.
+AkaiPlay 0.28 adds moving tension rollers to both sides of the tape deck.
 
-All 16 tape positions are calculated at build time with PAL pixel proportions. The Amiga needs no floating-point calculations for the tape path.
+- The tape now runs under the first guide, over the small tension roller and under the last guide on each side.
+- Each arm moves one small step from rest and back as its reel turns. Both adjacent tape segments follow the roller.
+- Pause holds the current position. Stop returns both arms to rest.
 
 ### Installation
 
