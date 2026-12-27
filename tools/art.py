@@ -81,8 +81,10 @@ for shift in (-2,-1,0,1,2):
     im=back.copy()
     d=ImageDraw.Draw(im)
     # Fixed-length tension arm about (119,165).
-    y=155+shift
-    x=119+round(sqrt(32**2-(2*(165-y))**2))
+    # Limit travel to +/-7 degrees and round only after PAL projection.
+    angle=atan2(20,25)-radians(3.5*shift)
+    x=119+round(32*cos(angle))
+    y=165-round(16*sin(angle))
     first,mid,last=(92,141,13),(x,y,10),(190,155,16)
     for flip in (False,True):
         def mx(u): return 640-u if flip else u

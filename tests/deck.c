@@ -162,9 +162,10 @@ int main(void) {
     /* All five positions on both sides. Check fixed contacts, pivot,
        top wrap, exposed roller face, and both moving tape segments. */
     const int angles[5]={2700,2250,0,450,900};
-    const int centers[5]={140,142,144,145,147};
+    const int centers[5]={141,143,144,145,146};
+    const int rows[5]={154,154,155,156,157};
     for (int i=0;i<5;i++) {
-        int y=153+i;
+        int y=rows[i];
         for (int side=0;side<2;side++) {
             phase[side]=angles[i];
             tension_arm(&rp,side,1);

@@ -1,4 +1,4 @@
-# AkaiPlay 0.28-dev
+# AkaiPlay 0.28-dev2
 
 AkaiPlay is a four-channel ProTracker MOD player for classic Amigas with a
 68000 and Kickstart 1.3 or later. Play local files offline or switch to MOD
