@@ -1,10 +1,10 @@
 /* Private deck renderer, 640 x 256 PAL hires. All blitter sources are in Chip RAM. */
-extern UBYTE panel[], details[], reels[], tape_masks[], composite[];
+extern UBYTE tension[], panel[], details[], reels[], tape_masks[], composite[];
 extern ULONG maja_order(void);
 extern void maja_volume(LONG value);
 extern volatile UBYTE mt_Enable;
 
-static struct BitMap face, result, logo, light, shine, both;
+static struct BitMap arm, face, result, logo, light, shine, both;
 static int radio_mode, paused, volume = 52;
 static int phase[2] = {0, 0}, old_fill[2] = {-1, -1}, meter[2];
 static ULONG started, pause_time;
@@ -22,6 +22,7 @@ static void deck_start(void) {
     maja_volume(volume);
 }
 static void deck_init(void) {
+    InitBitMap(&arm, 2, 112, 26);
     InitBitMap(&face, 2, 640, 256);
     face.Planes[0] = panel;
     face.Planes[1] = panel + 20480;
@@ -182,6 +183,24 @@ static void spin(struct RastPort *rp, int side, int fill, int elapsed_ms) {
                           224 - 2 * x, h, 0xc0);
     }
 }
+/* Small cyclic tension changes follow each reel independently. The
+   roller, pivot arm and both tangents are one two-plane blit. */
+static void tension_arm(struct RastPort *rp, int side, int moving) {
+    static int previous[2] = {-1,-1};
+    static const UBYTE poses[24] = {
+        2,3,3,3,4,4,4,4,4,3,3,3,2,1,1,1,0,0,0,0,0,1,1,1
+    };
+    int pose = g_player_active ? poses[phase[side] / 150] : 2;
+    int x = side ? 441 : 88;
+    if (moving && previous[side] == pose)
+        return;
+    previous[side] = pose;
+    arm.Planes[0] = tension + (pose * 2 + side) * (2 * 14 * 26);
+    arm.Planes[1] = arm.Planes[0] + 14 * 26;
+    BltBitMapRastPort(&arm, 0, 0, rp, x, 144, 112, 26, 0xc0);
+    if (moving)
+        present(x, 144, 112, 26);
+}
 static void update_deck(struct AppState *app, int elapsed_ms) {
     int moving = elapsed_ms != 0;
     struct RastPort *rp = deck_port(app);
@@ -203,6 +222,7 @@ static void update_deck(struct AppState *app, int elapsed_ms) {
         if (target > 86)
             target = 86;
         spin(rp, side, side ? 15 - fill : fill, elapsed_ms);
+        tension_arm(rp, side, moving);
         if (moving)
             present(68 + 280 * side, 23, 224, 112);
         if (moving && target == meter[side])

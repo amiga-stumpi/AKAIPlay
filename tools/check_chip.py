@@ -9,6 +9,7 @@ if (header, names, first, last) != (1011, 0, 0, count - 1):
     raise SystemExit('Expected Amiga HUNK_HEADER, no resident libraries')
 assets = Path('src/panel.raw').read_bytes()
 assets += Path("src/detail.raw").read_bytes()
+assets += Path("src/tension.raw").read_bytes()
 length = len(assets) + 12544
 offset = data.find(assets)
 if offset < 8 or unpack_from('>II', data, offset-8) != (1002, length//4):

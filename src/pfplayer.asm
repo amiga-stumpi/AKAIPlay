@@ -60,6 +60,8 @@ _reels: incbin "src/reels.raw"
 _panel: incbin "src/panel.raw"
         xdef _details
 _details: incbin "src/detail.raw"
+        xdef _tension
+_tension: incbin "src/tension.raw"
         xdef _tape_masks,_composite
 _tape_masks: ds.b 6272
 _composite: ds.b 6272

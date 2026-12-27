@@ -29,7 +29,7 @@ $(TARGET): $(SOURCES) tools/icon.py tools/check_chip.py src/deck.h src/tape_path
 $(BUILD_DIR)/pf.bin: tools/pf.py thirdparty/pfplayer/paulaframe_os.o | $(BUILD_DIR)
 	python3 tools/pf.py
 
-$(BUILD_DIR)/pfplayer.o: src/pfplayer.asm $(BUILD_DIR)/pf.bin src/panel.raw src/reels.raw src/detail.raw | $(BUILD_DIR)
+$(BUILD_DIR)/pfplayer.o: src/pfplayer.asm $(BUILD_DIR)/pf.bin src/panel.raw src/reels.raw src/detail.raw src/tension.raw | $(BUILD_DIR)
 	$(AS) -Fhunk -m68000 -kick1hunks -quiet -o $@ $<
 
 .PHONY: test

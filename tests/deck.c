@@ -27,7 +27,7 @@ struct AppState {
     char title[96], status[96];
     int have_mod;
 };
-UBYTE panel[40960], details[34096], reels[125440], tape_masks[6272], composite[6272],
+UBYTE tension[7280], panel[40960], details[34096], reels[125440], tape_masks[6272], composite[6272],
     g_mod_header[1084];
 volatile UBYTE mt_Enable;
 static int g_player_active = 1, now = 84, order = 11, gain;
@@ -139,6 +139,7 @@ int main(void) {
     struct RastPort rp = {0};
     struct Window w = {&rp};
     struct AppState a = {&w, 0, 0, "Space Dreams.mod", "Space Dreams.mod"};
+    read_asset("src/tension.raw", tension, sizeof(tension));
     read_asset("src/detail.raw", details, sizeof(details));
     read_asset("src/panel.raw", panel, sizeof(panel));
     read_asset("src/reels.raw", reels, sizeof(reels));
@@ -158,6 +159,33 @@ int main(void) {
         for (int i = 0; i < 640; i++)
             fwrite(rgb[screen[j][i]], 1, 3, out);
     fclose(out);
+    /* All five positions on both sides. Check fixed contacts, pivot,
+       top wrap, exposed roller face, and both moving tape segments. */
+    const int angles[5]={2700,2250,0,450,900};
+    const int centers[5]={140,142,144,145,147};
+    for (int i=0;i<5;i++) {
+        int y=153+i;
+        for (int side=0;side<2;side++) {
+            phase[side]=angles[i];
+            tension_arm(&rp,side,1);
+            int x=side ? 640-centers[i] : centers[i];
+            assert(screen[147][side?548:92]==1 && screen[163][side?450:190]==1);
+            assert(screen[165][side?521:119]==2);
+            assert(screen[y-5][x]==1 && screen[y-3][x]==0 && screen[y][x]==2);
+            assert(screen[y+3][x]==0);
+        }
+        for (int x=106;x<=173;x++) {
+            int found=0;
+            for (int row=146;row<=163;row++) {
+                if (screen[row][x]==1) found=1;
+                if (x==115 || x==164)
+                    assert((screen[row][x]==1)==(screen[row][640-x]==1));
+            }
+            assert(found);
+        }
+    }
+    phase[0]=0;
+    phase[1]=300;
     /* Check both tangent distances in square pixels, with Q8 rounding. */
     for (int f = 0; f < 16; f++) {
         const struct TapePath *p = &paths[f];
@@ -214,7 +242,10 @@ int main(void) {
     assert(phase[0] == (start + 25 * 50) % 3600);
     assert(meter[0] == 0);
     int before = phase[0];
+    UBYTE frozen[26][640];
+    memcpy(frozen,screen+144,sizeof(frozen));
     pause_deck(&a);
+    assert(!memcmp(frozen,screen+144,sizeof(frozen)));
     assert(paused && !gain && !mt_Enable);
     now += 25;
     pause_deck(&a);
@@ -246,6 +277,7 @@ int main(void) {
     g_player_active = 0;
     redraw(&a);
     assert(!meter[0] && !meter[1]);
+    assert(screen[155][144]==2 && screen[155][496]==2);
     deck_click(&a, 364, 193);
     assert(played == 1 && selected == 0);
     deck_click(&a, 317, 193);

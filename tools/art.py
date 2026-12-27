@@ -60,11 +60,52 @@ for radius in range(52,98,3):
     paths.append(f"    {{{radius}, {first}, {start}, {slope}, {rim}, {last}}},")
 (root/'src/tape_paths.h').write_text('\n'.join(paths+['};','']))
 for x in [180,460]:
-    sign=1 if x==180 else -1
-    line([(x-88*sign,141),(x-34*sign,157),(320,157)],K,2)
     for r,c in [(130,K),(128,W),(125,K),(123,S),(115,W),(113,S)]:disc(x,79,r,c)
-    pulley(x-88*sign,141,11);pulley(x-34*sign,157,13)
-    disc(x+10*sign,157,18,K);pulley(x+10*sign,157,10)
+    sign=1 if x==180 else -1
+    line([(x+10*sign,163),(x+40*sign,163)],K,2)
+
+# A straight length between opposite sides of two rollers follows an
+# internal tangent. Work in physical coordinates before rounding to PAL.
+def span(a,b,under):
+    x,y,r=a
+    u,v,t=b
+    dx,dy=u-x,2*(v-y)
+    theta=atan2(dy,dx)+under*acos((r+t)/hypot(dx,dy))
+    nx,ny=cos(theta),sin(theta)
+    assert abs(dx*nx+dy*ny-r-t)<1e-6 and under*ny>0
+    return [(round(x+r*nx),round(y+r*ny/2)),(round(u-t*nx),round(v-t*ny/2))]
+
+back=im.copy()
+tiles=[]
+for shift in (-2,-1,0,1,2):
+    im=back.copy()
+    d=ImageDraw.Draw(im)
+    # Fixed-length tension arm about (119,165).
+    y=155+shift
+    x=119+round(sqrt(32**2-(2*(165-y))**2))
+    first,mid,last=(92,141,13),(x,y,10),(190,155,16)
+    for flip in (False,True):
+        def mx(u): return 640-u if flip else u
+        def stroke(points,pen,width):
+            line([(mx(u),v) for u,v in points],pen,width)
+        for pen,width in [(K,6),(W,3),(S,1)]:
+            stroke([(119,165),(x,y)],pen,width)
+        pulley(mx(119),165,5)
+        # Sample in one direction so both sides use identical PAL rounding.
+        for (u,v),(w,z) in (span(first,mid,1),span(mid,last,-1)):
+            for col in range(u,w+1):
+                row=round(v+(z-v)*(col-u)/(w-u))
+                line([(mx(col),row),(mx(col),row+1)],K)
+        pulley(mx(92),141,11)
+        pulley(mx(x),y,8)
+        disc(mx(190),155,16,K)
+        pulley(mx(190),155,10)
+        left=441 if flip else 88
+        tiles.append(planar(im.crop((left,144,left+112,170)),2))
+    if shift==0: neutral=im
+(root/'src/tension.raw').write_bytes(b''.join(tiles))
+im=neutral
+d=ImageDraw.Draw(im)
 for offset,c in [(0,K),(2,W),(4,K)]:
     o=offset
     d.polygon([(214+o,165-o//2),(214+o,149),(244+o,136+o//2),(396-o,136+o//2),(426-o,149),(426-o,165-o//2)],fill=c)
