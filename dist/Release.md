@@ -1,8 +1,9 @@
-AkaiPlay is a standalone four-channel ProTracker MOD player for Amigas with a 68000 and Kickstart 1.3 or later.
+AkaiPlay 0.27 corrects the tape path on both reels. As the tape travels from right to left, each strip now follows the changing pack radius and meets its guide roller tangentially. The same geometry is visible through the rotating reel openings.
 
-- Play your own modules offline or use the optional MOD radio with a TCP/IP stack.
-- Browse local files, queue tracks, shuffle, repeat and save radio tracks.
-- Watch the animated reels and stereo VU meters. PaulaFrame (PFPlayer) is included.
-- Kickstart 1.3 uses a dedicated PAL screen. On AmigaOS 2.0 and later the player opens in a resizable Workbench window. Use the Project menu to switch displays.
+All 16 tape positions are calculated at build time with PAL pixel proportions. The Amiga needs no floating-point calculations for the tape path.
 
-Download the LHA for hard-disk installation or open the ADF data disk from Workbench. Put your modules in the mods directory. No music is bundled. German instructions are in Liesmich.
+### Installation
+
+Choose the LHA for hard-disk installation or open the ADF data disk from Workbench. Supply your own four-channel MOD files in the mods directory. German instructions are in Liesmich.
+
+Requires a 68000 or later and Kickstart 1.3 or later. PaulaFrame is included. Only the optional radio needs a TCP/IP stack.

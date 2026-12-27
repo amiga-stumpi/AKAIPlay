@@ -1,4 +1,4 @@
-name: Publish AkaiPlay 0.26
+name: Publish AkaiPlay 0.27
 on:
   push:
     branches: [main]
@@ -15,12 +15,12 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          gzip -dk AkaiPlay_0.26.adf.gz
+          gzip -dk AkaiPlay_0.27.adf.gz
           sha256sum -c SHA256SUMS
         working-directory: dist
       - name: Publish verified packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.26 --target "$GITHUB_SHA" --title "AkaiPlay 0.26" \
-            --notes-file dist/Release.md dist/AkaiPlay_0.26.adf dist/AkaiPlay_0.26.lha dist/SHA256SUMS
+          gh release create v0.27 --target "$GITHUB_SHA" --title "AkaiPlay 0.27" \
+            --notes-file dist/Release.md dist/AkaiPlay_0.27.adf dist/AkaiPlay_0.27.lha dist/SHA256SUMS

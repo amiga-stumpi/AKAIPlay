@@ -16,9 +16,9 @@
 
 #include "amitcp13/bsdsocket.h"
 
-#define MAJA_WINDOW_TITLE "AkaiPlay v0.27-dev"
-#define MAJA_INFO_VERSION "v0.27-dev"
-#define MAJA_VERSION "AkaiPlay v0.27-dev by Marcel Jaehne (c)2026"
+#define MAJA_WINDOW_TITLE "AkaiPlay v0.27"
+#define MAJA_INFO_VERSION "v0.27"
+#define MAJA_VERSION "AkaiPlay v0.27 by Marcel Jaehne (c)2026"
 #define MAJA_API_URL "http://mods.c64.social/api/random.php"
 #define MAJA_STATIC_RANDOM_URL "http://mods.c64.social/api/random.txt"
 #define MAJA_LIST_URL "http://mods.c64.social/api/list.txt"
