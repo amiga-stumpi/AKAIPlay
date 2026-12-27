@@ -1,10 +1,10 @@
-# AkaiPlay 0.26
+# AkaiPlay 0.27-dev
 
 AkaiPlay is a four-channel ProTracker MOD player for classic Amigas with a
 68000 and Kickstart 1.3 or later. Play local files offline or switch to MOD
 radio. The animated tape deck shows the song position and stereo levels.
 
-[Download the LHA archive](https://github.com/amiga-stumpi/AKAIPlay/releases/download/v0.26/AkaiPlay_0.26.lha)
+Stable version 0.26: [Download the LHA archive](https://github.com/amiga-stumpi/AKAIPlay/releases/download/v0.26/AkaiPlay_0.26.lha)
 or [get the ADF data disk](https://github.com/amiga-stumpi/AKAIPlay/releases/download/v0.26/AkaiPlay_0.26.adf).
 The disk opens in Workbench. Supply your own MOD files in the mods directory.
 See [Liesmich](Liesmich) for German installation and playback instructions.
@@ -43,7 +43,7 @@ attack and half-distance decay. The reels now use the same 40 ms tick, targeting
 the empty reel two. Dialogs and timer fallback use Intuition ticks.
 Actual throughput depends on CPU speed and Workbench scaling.
 Both turn clockwise. Tape descends on the outside of the right supply reel
-and rises on the left take-up reel. The fuller reel turns more slowly. The shared animation leaves the guides intact.
+and rises on the left take-up reel. The fuller reel turns more slowly. Both tape paths follow the outer tangent between the current pack and the first guide roller, including inside the reel cutouts. The shared animation leaves the guides intact.
 
 ## Starting locally
 

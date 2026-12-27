@@ -93,10 +93,30 @@ static void draw_status(struct AppState *app) {
     present(30,236,580,15);
     present(291,121,59,12);
 }
+#include "tape_paths.h"
+
+static int tape_x(const struct TapePath *path, int y) {
+    return (path->first_x256 + (y - path->first_y) * path->step256 + 128) >> 8;
+}
+
+/* The opaque flange hides the middle of the tangent. Redraw the exposed
+   end only when the pack changes or the background was restored. */
+static void guide(struct RastPort *rp, int side, int fill, int moving) {
+    const struct TapePath *path = &paths[fill];
+    int hub = 180 + 280 * side, sign = side ? 1 : -1;
+    int left = hub + sign * 96 - 8;
+    restore(rp, left, 121, 17, 21);
+    for (int y = path->rim_y; y <= path->last_y; ++y)
+        paint(rp, 1, hub + sign * tape_x(path, y) - 1, y, 3, 1);
+    if (moving)
+        present(left, 121, 17, 21);
+}
+
 /* Dither the area outside the pack radius but inside the flange.
    Only rebuild when the order crosses a fill boundary. */
-static void pack_mask(UBYTE *mask, int fill) {
-    int y, x, r = 52 + fill * 3;
+static void pack_mask(UBYTE *mask, int side, int fill) {
+    const struct TapePath *path = &paths[fill];
+    int y, x, r = path->radius;
     WaitBlit();
     memset(mask, 255, 3136);
     for (y = 7; y <= 105; y++) {
@@ -113,6 +133,13 @@ static void pack_mask(UBYTE *mask, int fill) {
             }
         }
     }
+    /* Retain the dark tape in the rotating cutouts. Metal and lettering
+       still occlude the tape because the mask precedes compositing. */
+    for (y = path->first_y; y < 128; ++y) {
+        int center = 112 + (side ? 1 : -1) * tape_x(path, y);
+        for (x = center - 1; x <= center + 1; ++x)
+            mask[(y - 23) * 28 + x / 8] |= 128 >> (x & 7);
+    }
 }
 /* With outer guides both reels turn clockwise. Side 1 feeds side 0. */
 static void spin(struct RastPort *rp, int side, int fill, int elapsed_ms) {
@@ -123,8 +150,10 @@ static void spin(struct RastPort *rp, int side, int fill, int elapsed_ms) {
         phase[side] -= 3600;
     int index = phase[side] / 30;
     UBYTE *mask = tape_masks + side * 3136;
+    if (!elapsed_ms || old_fill[side] != fill)
+        guide(rp, side, fill, elapsed_ms != 0);
     if (old_fill[side] != fill) {
-        pack_mask(mask, fill);
+        pack_mask(mask, side, fill);
         old_fill[side] = fill;
     }
     /* Frames can live in Fast RAM. Combine the copy and mask in one
@@ -141,8 +170,8 @@ static void spin(struct RastPort *rp, int side, int fill, int elapsed_ms) {
     BltBitMap(&logo, 0, 0, &result, stamp[0], stamp[1], 64, 32, 0xe0, 1, 0);
     BltBitMap(&light, 0, 0, &shine, 0, 0, 224, 112, 0xc0, 1, 0);
     BltBitMap(&result, 0, 0, &shine, 0, 0, 224, 112, 0x20, 1, 0);
-    /* Leave the static panel corners intact. The shared frame was cut from
-       the left reel and includes its tape, not the right guide path. */
+    /* Leave the static panel corners intact. The moving guide paths
+       lie outside these strips. */
     static const WORD strips[][3] = {
         /* top, height, horizontal inset */
         {0, 12, 48}, {12, 14, 22}, {26, 61, 0}, {87, 14, 22}, {101, 11, 48}

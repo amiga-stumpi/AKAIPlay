@@ -20,7 +20,7 @@ $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
 
 # Use NDK 2+ declarations for gated library calls. Keep the 1.3 startup and runtime.
-$(TARGET): $(SOURCES) tools/icon.py tools/check_chip.py src/deck.h src/workbench.h src/wb_layout.h src/display.h src/vu.h src/controls.h $(ASM_OBJECTS) | $(BUILD_DIR)
+$(TARGET): $(SOURCES) tools/icon.py tools/check_chip.py src/deck.h src/tape_paths.h src/workbench.h src/wb_layout.h src/display.h src/vu.h src/controls.h $(ASM_OBJECTS) | $(BUILD_DIR)
 	$(CC) $(filter-out -mcrt=%,$(CFLAGS)) -mcrt=nix20 $(INCLUDES) -c $(SOURCES) -o $(BUILD_DIR)/main.o
 	$(CC) $(CFLAGS) -o $@ $(BUILD_DIR)/main.o $(ASM_OBJECTS)
 	python3 tools/check_chip.py $@

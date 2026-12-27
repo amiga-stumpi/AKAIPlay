@@ -158,8 +158,40 @@ int main(void) {
         for (int i = 0; i < 640; i++)
             fwrite(rgb[screen[j][i]], 1, 3, out);
     fclose(out);
-    /* The right-hand guide runs outside the flange towards x=548.
-       Both lower corners must equal the original panel at every angle. */
+    /* Check both tangent distances in square pixels, with Q8 rounding. */
+    for (int f = 0; f < 16; f++) {
+        const struct TapePath *p = &paths[f];
+        double slope = p->step256 / 512.0;
+        double intercept = p->first_x256 / 256.0 + 2 * (79-p->first_y) * slope;
+        double norm = 1 + slope*slope;
+        double gap = intercept + 124*slope - 88;
+        int r = 52+3*f;
+        assert(intercept*intercept > (r-.15)*(r-.15)*norm);
+        assert(intercept*intercept < (r+.15)*(r+.15)*norm);
+        assert(gap > 0 && gap*gap > 12.85*12.85*norm && gap*gap < 13.15*13.15*norm);
+        for (int side=0; side<2; ++side) {
+            int sign = side ? 1 : -1, hub = 180+280*side;
+            spin(&rp,side,f,40);
+            for (int y=p->first_y; y<128; ++y) {
+                int x = 112 + sign*tape_x(p,y);
+                assert(tape_masks[side*3136+(y-23)*28+x/8] & (128>>(x&7)));
+            }
+            for (int y=121;y<=141;y++) {
+                for (int d=88;d<=104;d++) {
+                    if (y < 124 && d <= 90) continue; /* rotating strip inside rim */
+                    int x=hub+sign*d, z=y*640+x, bit=7-z%8;
+                    int expected=((panel[z/8]>>bit)&1)|(((panel[20480+z/8]>>bit)&1)<<1);
+                    if (y>=p->rim_y && y<=p->last_y && abs(d-tape_x(p,y))<=1)
+                        expected=1;
+                    assert(screen[y][x]==expected);
+                }
+            }
+        }
+    }
+    /* Every reel angle must leave its exposed guide intact. */
+    redraw(&a);
+    UBYTE saved[15][224];
+    for (int y=120;y<135;y++) memcpy(saved[y-120],screen[y]+348,224);
     for (int i=0; i<120; i++) {
         phase[1] = i*30;
         redraw(&a);
@@ -167,10 +199,7 @@ int main(void) {
             for (int x=348; x<572; x++) {
                 int dx=x-460, dy=2*(y-79);
                 if (dx*dx+dy*dy <= 130*130) continue;
-                int z=y*640+x;
-                int bit=7-z%8;
-                int color=((panel[z/8]>>bit)&1) | (((panel[20480+z/8]>>bit)&1)<<1);
-                assert(screen[y][x]==color);
+                assert(screen[y][x]==saved[y-120][x-348]);
             }
         }
     }
